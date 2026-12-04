@@ -142,7 +142,7 @@ sequenceDiagram
     participant H as the human
     participant DISK as scrypt vault dir
 
-    Note over KS: on_context_ready(ctx) → Keystore::new(...)<br/>roles default to evm_signer_ui / evm_keystore_ui until configure() names them
+    Note over KS: on_context_ready(ctx) → Keystore::new(...)<br/>roles default to evm_signer_ui / evm_keystore_ui_backend until configure() names them
 
     BE->>KS: request_approval({ address, purpose, legs })
     Note right of KS: caller must be a NAMED module (Tier B)
@@ -303,8 +303,9 @@ force are untouched — there is no partial apply. The unknown-key rule exists b
 the total rule a typo (`custodain`) would otherwise empty **both** roles: fail-closed, but
 silent about why everything started refusing.
 
-**Until it is called, the built-in defaults stand** — `evm_signer_ui` approves, `evm_keystore_ui`
-mutates, `signer_manager_module` asks for signatures. A module nobody configures is not inert.
+**Until it is called, the built-in defaults stand** — `evm_signer_ui` approves,
+`evm_keystore_ui_backend` (the keys app's backend; the app's view is refused) mutates,
+`signer_manager_module` asks for signatures. A module nobody configures is not inert.
 
 #### It is deliberately ungated, for now
 
@@ -1489,7 +1490,7 @@ Every request is classified by the **caller identity** the platform reports
 | **A** | `pending`, `acknowledge`, `approve`, `reject` | a configured **approver** (default `evm_signer_ui`) |
 | **B** | `request_approval`, `approval_status`, `fetch_result`, `ack_result`, `cancel_approval` | any **named module**; `fetch`/`ack`/`cancel`/`status` additionally require the **receipt** |
 | **C** | reads: `list_accounts`, `has_address`, `get_labels`, `get_group_labels`, `list_groups`, `list_derivation_keys`, `get_provenance`, `get_account_wallets`, `caller_identity`, `list_phrases` — and, for now, `configure` | ungated |
-| **D** | account mutation: `create_mnemonic`, `import_mnemonic`, `import_private_key`, `import_keystore_json`, `export_keystore_json`, `delete_account`, `change_password`, `set_label`, `set_group_label`, `restore_unlock_root`, `move_older_keystore`, `derive_next_account`, `derive_account_at`, `preview_addresses`, `create_unrelated_account`, `forget_derivation`, `import_bitcoin`, `show_phrase`, `forget_phrase`, `forget_device_wallet` | a configured **custodian** (default `evm_keystore_ui`) |
+| **D** | account mutation: `create_mnemonic`, `import_mnemonic`, `import_private_key`, `import_keystore_json`, `export_keystore_json`, `delete_account`, `change_password`, `set_label`, `set_group_label`, `restore_unlock_root`, `move_older_keystore`, `derive_next_account`, `derive_account_at`, `preview_addresses`, `create_unrelated_account`, `forget_derivation`, `import_bitcoin`, `show_phrase`, `forget_phrase`, `forget_device_wallet` | a configured **custodian** (default `evm_keystore_ui_backend`, the keys app's backend) |
 | **M** | the signer interface's signing calls and the keys an unlock holds — see [the keystore as a signer](#the-keystore-as-a-signer-logossigner1) | a configured **manager** (default `signer_manager_module`) |
 
 Tier D is a **registry**, not a per-method `if`: `gate::TIER_D_METHODS` lists the
