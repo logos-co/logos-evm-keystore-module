@@ -17,8 +17,9 @@ Built on well-established crates: [`alloy`](https://github.com/alloy-rs/alloy)
 a terminal signer can approve alongside `evm_signer_ui` rather than by displacing it; write one
 name or a list of them. It is **total**: a role the document does not name is held by
 nobody, and an empty set admits no caller. Until it is called the built-in defaults stand
-(`evm_signer_ui` approves, `evm_keystore_ui` mutates, `signer_manager_module` asks for signatures),
-so a deployment that configures nothing still works. A malformed document is refused whole and
+(`evm_signer_ui` approves; `evm_keystore_ui_backend`, the keys app's backend, mutates, and the app's
+view is refused like any other caller; `signer_manager_module` asks for signatures), so a deployment
+that configures nothing still works. A malformed document is refused whole and
 leaves the roles in force untouched.
 
 Configuration arrives by **method call**, never as a file in the module's persistence
