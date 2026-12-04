@@ -10,8 +10,9 @@
 pub const DEFAULT_APPROVER: &str = "evm_signer_ui";
 /// Default custodian. Mirrors `DEFAULT_APPROVER`: a wallet requests signatures and reads
 /// which accounts exist; creating, importing, exporting and deleting them belongs to one
-/// surface, and that surface is the keystore UI.
-pub const DEFAULT_CUSTODIAN: &str = "evm_keystore_ui";
+/// surface, and that surface is the keystore UI's backend, which runs as a core module under
+/// this name. The app's view reaches the keystore only through it.
+pub const DEFAULT_CUSTODIAN: &str = "evm_keystore_ui_backend";
 /// Default manager: the signer manager, the only module that asks this keystore to sign.
 pub const DEFAULT_MANAGER: &str = "signer_manager_module";
 
@@ -372,7 +373,17 @@ mod tests {
         // the box, and only a deployer replacing one has to say so.
         let r = Roles::default();
         assert!(holds_any_role(&r.approvers, &m("evm_signer_ui")));
-        assert!(tier_d_admits("import_private_key", &r.custodians, &m("evm_keystore_ui")));
+        assert!(tier_d_admits("import_private_key", &r.custodians, &m("evm_keystore_ui_backend")));
+    }
+
+    // The keys app's backend, not its view: the view has no business calling the keystore directly.
+    #[test]
+    fn the_keys_app_backend_not_its_view() {
+        let r = Roles::default();
+        assert!(tier_d_admits("import_private_key", &r.custodians, &m("evm_keystore_ui_backend")));
+        for who in [m("evm_keystore_ui"), m("evm_keystore_ui_backend_x"), m("evm_keystore_ui_backends")] {
+            assert!(!tier_d_admits("import_private_key", &r.custodians, &who), "{who:?}");
+        }
     }
 
     #[test]
@@ -383,7 +394,7 @@ mod tests {
         assert!(tier_d_admits("import_private_key", &r.custodians, &m("probe_custodian")));
         // And the modules the defaults named lose it in the same call.
         assert!(!holds_any_role(&r.approvers, &m("evm_signer_ui")));
-        assert!(!tier_d_admits("import_private_key", &r.custodians, &m("evm_keystore_ui")));
+        assert!(!tier_d_admits("import_private_key", &r.custodians, &m("evm_keystore_ui_backend")));
     }
 
     #[test]
