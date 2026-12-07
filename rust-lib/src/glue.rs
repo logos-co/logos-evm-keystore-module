@@ -37,8 +37,8 @@ pub trait KeystoreModule: Send + 'static {
     /// Name who holds the three roles: `{ approvers?, custodians?, managers? }` → `{ ok,
     /// approvers, custodians, managers }`. TOTAL — a role the document does not name is held by
     /// nobody — and it takes effect at once, on a module that has been serving the built-in
-    /// defaults (`evm_signer_ui`, `evm_keystore_ui`, `signer_manager_module`) since it loaded. A
-    /// malformed document is refused and the roles in force are left untouched.
+    /// defaults (`evm_signer_ui`, `evm_keystore_ui_backend`, `signer_manager_module`) since it
+    /// loaded. A malformed document is refused and the roles in force are left untouched.
     ///
     /// UNGATED, deliberately and for now: any caller can name itself custodian and then
     /// mutate the keystore. Protecting it is deferred, not refuted — see docs/specs.md.
